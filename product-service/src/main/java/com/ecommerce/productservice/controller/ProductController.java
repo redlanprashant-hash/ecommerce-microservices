@@ -29,8 +29,12 @@ public class ProductController {
 
     @PostMapping
     public ResponseEntity<ProductResponse> createProduct(
-            @Valid @RequestBody CreateProductRequest request){
+            @RequestHeader("X-User-Role") String role,@Valid @RequestBody CreateProductRequest request){
         logger.info("createProduct controller ");
+        logger.info("Role ->  " + role);
+        if(!role.equals("ADMIN")){
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         Product product = new Product(
                 request.getName(),
                 request.getDescription(),

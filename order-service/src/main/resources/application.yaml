@@ -6,10 +6,13 @@ spring:
     name: order-service
 
   datasource:
-    url: jdbc:mysql://localhost:3306/order_db
+    url: jdbc:mysql://mysql-order-db:3306/order_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
     username: root
     password: root
     driver-class-name: com.mysql.cj.jdbc.Driver
+
+    hikari:
+      initialization-fail-timeout: 60000
 
   jpa:
     hibernate:
@@ -20,9 +23,10 @@ spring:
     enabled: false
 
   cloud:
+    compatibility-verifier:
+      enabled: false
+
     openfeign:
-      okhttp:
-        enabled: true
       client:
         config:
           default:
@@ -32,15 +36,24 @@ spring:
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: http://eureka-server:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+
+    registry-fetch-interval-seconds: 5
+    initial-instance-info-replication-interval-seconds: 5
 
 
-resilience4j:
-  circuitbreaker:
-    instances:
-      productService:
-        slidingWindowSize: 5
-        failureRateThreshold: 50
-        waitDurationInOpenState: 10s
-        permittedNumberOfCallsInHalfOpenState: 2
-        minimumNumberOfCalls: 3
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+  endpoint:
+    health:
+      show-details: always
+
+  metrics:
+    tags:
+      application: order-service
